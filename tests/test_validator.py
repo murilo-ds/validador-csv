@@ -81,10 +81,10 @@ def test_ct02_tipagem_e_obrigatoriedade(
         "id,idade,email,cpf,status,data_cadastro,ativo",
         "1,25,a@ex.com,111.111.111-11,ATIVO,2026-10-01,true",
         "2,30,b@ex.com,222.222.222-22,ATIVO,2026-10-02,false",
-        "3,abc,c@ex.com,333.333.333-33,ATIVO,2026-10-03,1",      # Linha 4
+        "3,abc,c@ex.com,333.333.333-33,ATIVO,2026-10-03,1",
         "4,28,d@ex.com,444.444.444-44,INATIVO,2026-10-04,0",
         "5,40,e@ex.com,555.555.555-55,ATIVO,2026-10-05,sim",
-        "6,35,,666.666.666-66,ATIVO,2026-10-06,não",              # Linha 7
+        "6,35,,666.666.666-66,ATIVO,2026-10-06,não",
     ]
     csv_file.write_text("\n".join(linhas) + "\n", encoding="utf-8")
 
@@ -130,7 +130,6 @@ def test_ct04_arquivo_vazio_e_so_cabecalho(
     tmp_path: Path, schema_padrao: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """CT04: Arquivo 0 bytes e arquivo só com cabeçalho -> erro amigável e exit code 1."""
-    # Subcaso A: 0 bytes
     vazio = tmp_path / "vazio.csv"
     vazio.write_text("", encoding="utf-8")
 
@@ -138,8 +137,6 @@ def test_ct04_arquivo_vazio_e_so_cabecalho(
     cap_vazio = capsys.readouterr()
     assert exit_vazio == 1
     assert "[ERRO]" in cap_vazio.err
-
-    # Subcaso B: Apenas cabeçalho
     so_header = tmp_path / "so_cabecalho.csv"
     so_header.write_text(
         "id,idade,email,cpf,status,data_cadastro,ativo\n", encoding="utf-8"
@@ -190,15 +187,12 @@ def test_ct06_arquivo_inexistente_e_json_corrompido(
     tmp_path: Path, schema_padrao: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """CT06: CSV inexistente e JSON com erro de sintaxe -> mensagem clara e exit code 1."""
-    # CSV inexistente
     exit_no_csv = CLIController().run(
         [str(tmp_path / "nao_existe.csv"), str(schema_padrao)]
     )
     cap_no_csv = capsys.readouterr()
     assert exit_no_csv == 1
     assert "[ERRO]" in cap_no_csv.err
-
-    # JSON malformado
     bad_json = tmp_path / "corrompido.json"
     bad_json.write_text('{"columns": { "id": }', encoding="utf-8")
     csv_ok = tmp_path / "ok.csv"
