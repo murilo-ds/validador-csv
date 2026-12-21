@@ -1,5 +1,3 @@
-"""Motor de validação CSV em fluxo contínuo (streaming) orientado a contratos."""
-
 from __future__ import annotations
 
 import csv
@@ -10,14 +8,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-
 class CSVStructureError(Exception):
-    """Exceção para falhas estruturais críticas no arquivo CSV."""
+    pass
 
 
 @dataclass
 class ValidationError:
-    """Representa uma inconsistência encontrada durante a auditoria."""
 
     row: int
     column: str
@@ -25,10 +21,8 @@ class ValidationError:
     rule: str
     message: str
 
-
 @dataclass
 class ValidationResult:
-    """Consolida o resultado completo da validação de um arquivo CSV."""
 
     file_path: str
     schema_path: str
@@ -36,12 +30,9 @@ class ValidationResult:
     errors: list[ValidationError] = field(default_factory=list)
 
     def is_valid(self) -> bool:
-        """Retorna True se nenhuma inconsistência foi detectada."""
         return len(self.errors) == 0
 
-
 class CSVValidator:
-    """Valida arquivos CSV linha a linha com base em um esquema JSON."""
 
     NULL_MARKERS: set[str] = {"null", "nan"}
     BOOLEAN_TRUE: set[str] = {"true", "1", "sim"}
@@ -58,7 +49,6 @@ class CSVValidator:
         }
 
     def validate_file(self, csv_path: str) -> ValidationResult:
-        """Audita o CSV em streaming, validando cabeçalho e registros."""
         path = Path(csv_path)
         if not path.exists():
             raise FileNotFoundError(f"Arquivo CSV não encontrado: '{csv_path}'.")
@@ -66,8 +56,6 @@ class CSVValidator:
             raise IsADirectoryError(
                 f"O caminho informado para o CSV é um diretório: '{csv_path}'."
             )
-
-        # Reinicia rastreadores de unicidade a cada execução
         self.unique_trackers = {
             col_name: {}
             for col_name, rules in self.schema["columns"].items()
@@ -94,13 +82,13 @@ class CSVValidator:
             # Remove BOM UTF-8 se existir (comum em arquivos gerados pelo Excel)
             header[0] = header[0].lstrip("\ufeff")
 
-            # RN04: Precedência de validação estrutural do cabeçalho
+            # Precedência de validação estrutural do cabeçalho
             header_errors = self._validate_header(header)
             if header_errors:
                 result.errors.extend(header_errors)
                 return result
 
-            # Leitura em fluxo contínuo linha a linha (RNF03)
+            # Leitura em fluxo contínuo linha a linha
             for row_num, row in enumerate(reader, start=2):
                 result.total_rows += 1
                 row_errors = self._validate_row(row_num, row, header)
@@ -122,12 +110,9 @@ class CSVValidator:
         return result
 
     def _validate_header(self, header: list[str]) -> list[ValidationError]:
-        """Verifica colunas obrigatórias ausentes, extras e duplicadas no cabeçalho."""
         errors: list[ValidationError] = []
         schema_columns: dict[str, Any] = self.schema["columns"]
         allow_extra: bool = self.schema.get("allow_extra_columns", False)
-
-        # Verifica nomes duplicados no próprio cabeçalho
         seen_headers: set[str] = set()
         for col in header:
             if col in seen_headers:
@@ -141,8 +126,6 @@ class CSVValidator:
                     )
                 )
             seen_headers.add(col)
-
-        # Verifica colunas obrigatórias ausentes
         for col_name, rules in schema_columns.items():
             if rules.get("required", False) and col_name not in seen_headers:
                 errors.append(
@@ -154,8 +137,6 @@ class CSVValidator:
                         message=f"Coluna obrigatória ausente no cabeçalho: '{col_name}'.",
                     )
                 )
-
-        # Verifica colunas extras não permitidas
         if not allow_extra:
             for col in header:
                 if col not in schema_columns:
@@ -174,11 +155,8 @@ class CSVValidator:
     def _validate_row(
         self, row_num: int, row: list[str], header: list[str]
     ) -> list[ValidationError]:
-        """Valida contagem de colunas e todas as regras de célula de uma linha."""
         errors: list[ValidationError] = []
         schema_columns: dict[str, Any] = self.schema["columns"]
-
-        # Valida integridade da contagem de colunas na linha
         if len(row) != len(header):
             errors.append(
                 ValidationError(
@@ -193,7 +171,7 @@ class CSVValidator:
                 )
             )
 
-        # RN02: Validação não-bloqueante das células alinhadas ao cabeçalho
+        # Validação não-bloqueante das células alinhadas ao cabeçalho
         for col_name, raw_value in zip(header, row):
             if col_name not in schema_columns:
                 continue
@@ -202,7 +180,7 @@ class CSVValidator:
             stripped = raw_value.strip()
             is_null_or_empty = stripped == "" or stripped.lower() in self.NULL_MARKERS
 
-            # RN03: Tratamento estrito de nulos e vazios
+            # Tratamento estrito de nulos e vazios
             if is_null_or_empty:
                 if col_rules.get("required", False):
                     errors.append(
@@ -216,7 +194,7 @@ class CSVValidator:
                     )
                 continue
 
-            # RF05: Validação de tipagem primitiva e datas
+            # Validação de tipagem primitiva e datas
             if not self._check_type(stripped, col_rules):
                 col_type = col_rules["type"]
                 if col_type == "date":
@@ -244,7 +222,7 @@ class CSVValidator:
 
             parsed_value = self._parse_value(stripped, col_rules)
 
-            # RF06: Validação de restrições adicionais (min/max, tamanho, enum, regex)
+            # Validação de restrições adicionais (min/max, tamanho, enum, regex)
             constraint_failures = self._check_constraints(
                 parsed_value, col_rules, col_name
             )
@@ -259,7 +237,7 @@ class CSVValidator:
                     )
                 )
 
-            # RF07: Verificação de unicidade ao longo do arquivo
+            # Verificação de unicidade ao longo do arquivo
             if col_rules.get("unique", False):
                 tracker = self.unique_trackers[col_name]
                 if stripped in tracker:
@@ -282,7 +260,6 @@ class CSVValidator:
         return errors
 
     def _check_type(self, value: str, col_rules: dict[str, Any]) -> bool:
-        """Verifica se o texto da célula é compatível com o tipo definido no esquema."""
         col_type = col_rules["type"]
 
         if col_type == "string":
@@ -316,7 +293,6 @@ class CSVValidator:
         return False
 
     def _parse_value(self, value: str, col_rules: dict[str, Any]) -> Any:
-        """Converte o texto já validado para o tipo Python correspondente."""
         col_type = col_rules["type"]
         if col_type == "integer":
             return int(value)
@@ -332,7 +308,6 @@ class CSVValidator:
         col_rules: dict[str, Any],
         col_name: str = "",
     ) -> list[tuple[str, str]]:
-        """Aplica regras de domínio (min, max, minLength, maxLength, enum, pattern)."""
         violations: list[tuple[str, str]] = []
         col_type = col_rules["type"]
 

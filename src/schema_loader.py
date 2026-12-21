@@ -1,5 +1,3 @@
-"""Módulo responsável pelo carregamento e validação estrutural do contrato JSON."""
-
 from __future__ import annotations
 
 import codecs
@@ -10,9 +8,8 @@ from typing import Any
 
 from jsonschema import Draft7Validator
 
-
 class SchemaError(Exception):
-    """Exceção lançada quando o arquivo de esquema JSON é inválido."""
+    pass
 
 
 META_SCHEMA: dict[str, Any] = {
@@ -50,12 +47,9 @@ META_SCHEMA: dict[str, Any] = {
     },
 }
 
-
 class SchemaLoader:
-    """Carrega e valida o arquivo schema.json conforme o contrato de entrada."""
 
     def load(self, path: str) -> dict[str, Any]:
-        """Lê o arquivo JSON em disco, valida sua estrutura e aplica padrões."""
         schema_path = Path(path)
         if not schema_path.exists():
             raise FileNotFoundError(f"Arquivo de esquema não encontrado: '{path}'.")
@@ -79,15 +73,12 @@ class SchemaLoader:
             ) from exc
 
         self.validate_schema_structure(schema)
-
-        # Valores padrão para metadados globais opcionais
         schema.setdefault("delimiter", ",")
         schema.setdefault("encoding", "utf-8")
         schema.setdefault("allow_extra_columns", False)
         return schema
 
     def validate_schema_structure(self, schema: dict[str, Any]) -> None:
-        """Valida a estrutura do dicionário de esquema contra o meta-esquema."""
         if not isinstance(schema, dict):
             raise SchemaError("O esquema JSON deve ser um objeto na raiz.")
 
@@ -99,8 +90,6 @@ class SchemaLoader:
             raise SchemaError(
                 f"Estrutura do esquema inválida em '{location}': {first_error.message}"
             )
-
-        # Valida encoding informado
         encoding = schema.get("encoding", "utf-8")
         try:
             codecs.lookup(encoding)
@@ -108,8 +97,6 @@ class SchemaLoader:
             raise SchemaError(
                 f"Codificação '{encoding}' não suportada pelo Python."
             ) from exc
-
-        # Valida consistência semântica das regras de cada coluna
         for col_name, rules in schema["columns"].items():
             if "min" in rules and "max" in rules and rules["min"] > rules["max"]:
                 raise SchemaError(

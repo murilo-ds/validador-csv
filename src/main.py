@@ -1,5 +1,3 @@
-"""Ponto de entrada CLI do Validador de Esquema e Qualidade de Dados CSV."""
-
 from __future__ import annotations
 
 import argparse
@@ -15,12 +13,9 @@ except ImportError:
     from schema_loader import SchemaError, SchemaLoader
     from validator import CSVStructureError, CSVValidator
 
-
 class CLIController:
-    """Controla argumentos de linha de comando, fluxo de execução e exit codes."""
 
     def parse_args(self, argv: Sequence[str] | None = None) -> argparse.Namespace:
-        """Configura e interpreta os argumentos da linha de comando."""
         parser = argparse.ArgumentParser(
             prog="validador-csv",
             description=(
@@ -99,12 +94,9 @@ class CLIController:
             print(f"[ERRO] Falha de entrada/saída: {exc}", file=sys.stderr)
             return 1
 
-
 def main() -> None:
-    """Função principal invocada via terminal."""
     controller = CLIController()
     sys.exit(controller.run())
-
 
 if __name__ == "__main__":
     main()
