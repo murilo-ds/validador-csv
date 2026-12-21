@@ -1,6 +1,8 @@
 # Validador de Esquema e Qualidade de Dados CSV (CLI)
 
-Ferramenta de linha de comando (CLI) desenvolvida em Python 3.10+ para auditar arquivos CSV contra contratos declarativos em JSON (`schema.json`), com leitura em fluxo contínuo (*streaming*), validação não-bloqueante e códigos de saída padronizados para esteiras de CI/CD.
+Valida arquivos CSV contra um contrato em JSON (`schema.json`), linha a linha, sem parar no primeiro erro. Sai com código 0 se o arquivo passa e 1 se não passa. Python 3.10+.
+
+Trabalho em grupo da disciplina de Engenharia de Software, UEPB.
 
 ## Funcionalidades
 - Validação de cabeçalho (colunas obrigatórias, extras e duplicadas) e contagem de colunas por linha.
@@ -15,8 +17,15 @@ Ferramenta de linha de comando (CLI) desenvolvida em Python 3.10+ para auditar a
 - Biblioteca jsonchema (pip install jsonschema)
 
 ```bash
-git clone https://github.com/PinguimChapeleiro/validador-csv/
+git clone https://github.com/murilo-ds/validador-csv/
 cd validador-csv
 python -m venv .venv
 source .venv/bin/activate  # No Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+```
+
+## Uso
+
+```bash
+python src/main.py exemplos/lancamentos_validos.csv exemplos/schema_financeiro.json
+```
