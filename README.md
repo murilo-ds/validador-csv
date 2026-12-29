@@ -4,6 +4,8 @@ Valida arquivos CSV contra um contrato em JSON (`schema.json`), linha a linha, s
 
 Trabalho em grupo da disciplina de Engenharia de Software, UEPB.
 
+Minha parte foi a técnica, em dupla com outro integrante do grupo: a programação do validador, as regras de schema, tipos e domínio, o relatório e os códigos de saída.
+
 ## Funcionalidades
 - Validação de cabeçalho (colunas obrigatórias, extras e duplicadas) e contagem de colunas por linha.
 - Obrigatoriedade estrita (`required`), rejeitando células vazias, espaços em branco e marcadores como `NULL` e `NaN`.
@@ -29,3 +31,7 @@ pip install -r requirements.txt
 ```bash
 python src/main.py exemplos/lancamentos_validos.csv exemplos/schema_financeiro.json
 ```
+
+## Resultado
+
+Com o exemplo da pasta `exemplos`, o validador aprova o arquivo válido com código de saída 0 e aponta linha, coluna e regra violada quando encontra inconsistência, saindo com código 1.
