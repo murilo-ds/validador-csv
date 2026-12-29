@@ -4,7 +4,7 @@ Valida arquivos CSV contra um contrato em JSON (`schema.json`), linha a linha, s
 
 Trabalho em grupo da disciplina de Engenharia de Software, UEPB.
 
-Minha parte foi a técnica, em dupla com outro integrante do grupo: a programação do validador, as regras de schema, tipos e domínio, o relatório e os códigos de saída.
+Minha parte foi a técnica, junto com outro integrante, num grupo de três: a programação do validador, as regras de schema, tipos e domínio, o relatório e os códigos de saída.
 
 ## Funcionalidades
 - Validação de cabeçalho (colunas obrigatórias, extras e duplicadas) e contagem de colunas por linha.
